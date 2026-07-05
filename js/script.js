@@ -105,6 +105,82 @@ window.addEventListener('scroll', function() {
 
 const NEWS_STORAGE_KEY = 'internal-news-posts';
 
+function getNewsCmsConfig() {
+  const runtimeConfig = window.NEWS_CMS_CONFIG || {};
+  const serviceDomain = runtimeConfig.serviceDomain || '';
+  const apiKey = runtimeConfig.apiKey || '';
+  const endpoint = runtimeConfig.endpoint || 'posts';
+
+  if (!serviceDomain || !apiKey) return null;
+  return { serviceDomain, apiKey, endpoint };
+}
+
+function stripHtmlTags(value) {
+  if (!value) return '';
+  return String(value).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+}
+
+function formatDateFromIso(dateString) {
+  if (!dateString) return formatTodayJP();
+  const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return formatTodayJP();
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}年${month}月${day}日`;
+}
+
+function resolveCmsCategory(item) {
+  const source = item.category || item.categories;
+  if (Array.isArray(source) && source.length > 0) {
+    const first = source[0];
+    return first.name || first.title || String(first);
+  }
+  if (source && typeof source === 'object') {
+    return source.name || source.title || 'お知らせ';
+  }
+  if (typeof source === 'string' && source.trim()) return source;
+  return 'お知らせ';
+}
+
+async function fetchNewsPostsFromCms(limit = 20) {
+  const config = getNewsCmsConfig();
+  if (!config) return [];
+
+  const requestUrl = `https://${config.serviceDomain}.microcms.io/api/v1/${config.endpoint}?limit=${limit}&orders=-publishedAt`;
+
+  try {
+    const response = await fetch(requestUrl, {
+      headers: {
+        'X-MICROCMS-API-KEY': config.apiKey,
+      },
+    });
+
+    if (!response.ok) {
+      console.warn('CMS投稿の取得に失敗しました', response.status);
+      return [];
+    }
+
+    const payload = await response.json();
+    const contents = Array.isArray(payload.contents) ? payload.contents : [];
+
+    return contents.map((item) => ({
+      id: item.id || Date.now(),
+      title: item.title || '無題',
+      category: resolveCmsCategory(item),
+      content: stripHtmlTags(item.content || item.description || ''),
+      date: formatDateFromIso(item.publishedAt || item.createdAt || item.updatedAt),
+    }));
+  } catch (error) {
+    console.warn('CMS投稿の取得中にエラーが発生しました', error);
+    return [];
+  }
+}
+
+async function getNewsFeedPosts() {
+  return fetchNewsPostsFromCms();
+}
+
 function formatTodayJP() {
   const now = new Date();
   const year = now.getFullYear();
@@ -204,18 +280,20 @@ function initNewsPostForm() {
   });
 }
 
-function renderPostedNewsList() {
+async function renderPostedNewsList() {
   const list = document.getElementById('newsList');
   if (!list) return;
 
-  const posts = loadNewsPosts();
+  const posts = await getNewsFeedPosts();
+  list.innerHTML = '';
+
   posts.forEach((post, index) => {
     const isLatest = index === 0;
-    list.insertBefore(createNewsArticle(post, isLatest), list.firstChild);
+    list.appendChild(createNewsArticle(post, isLatest));
   });
 }
 
-function renderTopLatestNewsBanner() {
+async function renderTopLatestNewsBanner() {
   let banner = document.getElementById('topLatestNewsBanner');
   let titleEl = document.getElementById('topLatestNewsTitle');
 
@@ -264,13 +342,14 @@ function renderTopLatestNewsBanner() {
   banner.style.textDecoration = 'none';
   banner.style.pointerEvents = 'auto';
 
-  const posts = loadNewsPosts();
+  const posts = await getNewsFeedPosts();
   if (posts.length === 0) {
-    titleEl.textContent = 'まだ投稿はありません';
+    banner.style.display = 'none';
     banner.classList.add('is-empty');
     return;
   }
 
+  banner.style.display = 'flex';
   titleEl.textContent = posts[0].title;
   banner.classList.remove('is-empty');
 }
