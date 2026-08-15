@@ -1,0 +1,37 @@
+社内ホームページ情報まとめ
+
+ソースはGitにて管理
+
+Gitアカウント
+mail：
+in-house-development@terminal-system.biz
+pass：
+ql9wk-qChh
+
+GitHubリポジトリ
+https://github.com/terminal-in-house/Internal-HP
+
+Cloudflare AccessのZeroTrustで認証機能を実装
+Cloudflare AccessのURL
+https://dash.cloudflare.com/de8bc556df8a01347cb8236c37e2f36b/home/overview
+
+
+Google Cloud ConsoleのOAuthでプロジェクトを作成して紐付け
+
+Google Cloud Console
+https://console.cloud.google.com/auth/clients/888939263679-8r7fgmp0gmuoq1msdu5l3jjmob22t81e.apps.googleusercontent.com?authuser=3&project=cloudflare-access-500214
+
+
+使用アカウント
+h.ahara@terminal-system.biz
+
+
+**掲示板の投稿について**
+掲示板の投稿についてはmicroCMS（https://app.microcms.io/）を使用している。
+簡単な仕組みとしてはmicroCMSに投稿した内容がWebサイト側で参照されて表示が行われるようになっている。
+
+投稿の操作
+・microCMSにログインを行い管理画面でサービスを選択する。（現時点ではCAMPUSというフォーマットを使用している）
+・左側のコンテンツ（API）内にある「お知らせ」を選択する。（現状投稿されている記事の一覧が出ているはず）
+・右上の「追加」を押して記事を書きこんで右う上の公開を押す。
+・サイト側で記事が確認できればOK
