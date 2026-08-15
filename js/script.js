@@ -76,9 +76,11 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   });
 
-  initNewsPostForm();
   renderPostedNewsList();
-  renderTopLatestNewsBanner();
+
+  if (document.getElementById('topLatestNewsBanner')) {
+    renderTopLatestNewsBanner();
+  }
   
   // PDF.jsの読み込み完了を待ってプレビューを描画
   if (typeof pdfjsLib !== 'undefined') {
@@ -102,8 +104,6 @@ window.addEventListener('scroll', function() {
     navbar.style.boxShadow = 'none';
   }
 });
-
-const NEWS_STORAGE_KEY = 'internal-news-posts';
 
 function getNewsCmsConfig() {
   const runtimeConfig = window.NEWS_CMS_CONFIG || {};
@@ -181,30 +181,6 @@ async function getNewsFeedPosts() {
   return fetchNewsPostsFromCms();
 }
 
-function formatTodayJP() {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${year}年${month}月${day}日`;
-}
-
-function loadNewsPosts() {
-  try {
-    const raw = localStorage.getItem(NEWS_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch (error) {
-    console.warn('投稿データの読み込みに失敗しました', error);
-    return [];
-  }
-}
-
-function saveNewsPosts(posts) {
-  localStorage.setItem(NEWS_STORAGE_KEY, JSON.stringify(posts));
-}
-
 function createNewsArticle(post, isLatest = false) {
   const article = document.createElement('article');
   article.className = 'news-post';
@@ -248,36 +224,6 @@ function createNewsArticle(post, isLatest = false) {
   article.appendChild(inner);
 
   return article;
-}
-
-function initNewsPostForm() {
-  const form = document.getElementById('newsPostForm');
-  if (!form) return;
-
-  form.addEventListener('submit', function(e) {
-    e.preventDefault();
-
-    const title = form.title.value.trim();
-    const category = form.category.value.trim();
-    const content = form.content.value.trim();
-
-    if (!title || !category || !content) {
-      alert('タイトル・分類・内容をすべて入力してください。');
-      return;
-    }
-
-    const posts = loadNewsPosts();
-    posts.unshift({
-      id: Date.now(),
-      title,
-      category,
-      content,
-      date: formatTodayJP()
-    });
-    saveNewsPosts(posts);
-
-    window.location.href = 'news.html';
-  });
 }
 
 async function renderPostedNewsList() {
@@ -327,20 +273,21 @@ async function renderTopLatestNewsBanner() {
 
   // CSSが反映されない場合に備え、表示位置をJSでフォールバック指定
   banner.style.position = 'fixed';
-  banner.style.right = '2.25rem';
-  banner.style.bottom = '2.25rem';
+  banner.style.right = '2.3rem';
+  banner.style.bottom = '5.8rem';
   banner.style.zIndex = '9999';
   banner.style.display = 'flex';
   banner.style.flexDirection = 'column';
-  banner.style.gap = '0.4rem';
-  banner.style.maxWidth = 'min(460px, calc(100vw - 2rem))';
-  banner.style.padding = '0.85rem 1rem';
-  banner.style.borderRadius = '12px';
+  banner.style.gap = '0.45rem';
+  banner.style.width = 'min(250px, calc(100vw - 2rem))';
+  banner.style.padding = '0.8rem 0.95rem';
+  banner.style.borderRadius = '14px';
   banner.style.background = 'rgba(255,255,255,0.96)';
   banner.style.border = '1px solid rgba(15,31,58,0.15)';
-  banner.style.boxShadow = '0 12px 26px rgba(0,0,0,0.22)';
+  banner.style.boxShadow = '0 16px 32px rgba(0,0,0,0.24)';
   banner.style.textDecoration = 'none';
   banner.style.pointerEvents = 'auto';
+  banner.style.minHeight = '98px';
 
   const posts = await getNewsFeedPosts();
   if (posts.length === 0) {
@@ -351,6 +298,10 @@ async function renderTopLatestNewsBanner() {
 
   banner.style.display = 'flex';
   titleEl.textContent = posts[0].title;
+  titleEl.style.color = '#1e1e1e';
+  titleEl.style.fontSize = '1.14rem';
+  titleEl.style.fontWeight = '700';
+  titleEl.style.lineHeight = '1.42';
   banner.classList.remove('is-empty');
 }
 

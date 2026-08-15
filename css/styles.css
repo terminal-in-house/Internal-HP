@@ -182,22 +182,6 @@ body.page-office-doc {
   text-decoration: none;
 }
 
-.contact-btn {
-  background-color: #ff6600;
-  color: white !important;
-  padding: 0.7rem 1.5rem;
-  border-radius: 25px;
-  font-weight: bold;
-  transition: background-color 0.3s ease;
-  display: inline-block;
-  margin-left: auto;
-}
-
-.contact-btn:hover {
-  background-color: #e55a00;
-  text-decoration: none;
-}
-
 /* ヒーロー/イメージセクション */
 .hero-section {
   background-color: rgba(0, 0, 0, 0.25);
@@ -391,35 +375,37 @@ body.page-office-doc {
 
 .top-latest-news-banner {
   position: fixed !important;
-  right: max(2.25rem, env(safe-area-inset-right));
-  bottom: max(2.25rem, env(safe-area-inset-bottom));
+  right: max(2.3rem, env(safe-area-inset-right));
+  bottom: max(5.8rem, env(safe-area-inset-bottom));
   z-index: 9999;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  max-width: min(460px, calc(100vw - 2rem));
-  padding: 0.85rem 1rem;
-  border-radius: 12px;
+  gap: 0.45rem;
+  width: min(250px, calc(100vw - 2rem));
+  min-height: 98px;
+  padding: 0.8rem 0.95rem;
+  border-radius: 14px;
   background: rgba(255, 255, 255, 0.96);
   border: 1px solid rgba(15, 31, 58, 0.15);
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.24);
   text-decoration: none;
   pointer-events: auto;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .top-latest-news-label {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   line-height: 1;
   font-weight: 700;
   color: #0052cc;
 }
 
 .top-latest-news-title {
-  font-size: 1.02rem;
-  line-height: 1.35;
-  font-weight: 600;
+  font-size: 1.14rem;
+  line-height: 1.42;
+  font-weight: 700;
   color: #1e1e1e;
-  white-space: nowrap;
+  white-space: normal;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -429,7 +415,8 @@ body.page-office-doc {
 }
 
 .top-latest-news-banner:hover {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.26);
 }
 
 .links-grid {
@@ -634,6 +621,27 @@ body.page-office-doc {
   font-weight: bold;
 }
 
+.org-chart-section {
+  padding: clamp(1.25rem, 3vw, 2.5rem) clamp(1rem, 4vw, 3rem) 3rem;
+}
+
+.org-chart-card {
+  width: min(1200px, 100%);
+  margin: 0 auto;
+  padding: clamp(0.8rem, 2vw, 1.2rem);
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(15, 31, 58, 0.12);
+  border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(15, 31, 58, 0.12);
+}
+
+.org-chart-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
 /* News page title banner: full-width like a page banner */
 body.page-news .news-title-section {
   width: 100%;
@@ -836,6 +844,32 @@ body.page-news .news-title-section .news-page-title {
   margin-top: 3rem;
 }
 
+.footer p + p {
+  margin-top: 0.35rem;
+}
+
+.footer-social {
+  line-height: 0;
+}
+
+.footer-social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.footer-social-icon {
+  width: 32px;
+  height: 32px;
+  display: block;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.footer-social a:hover .footer-social-icon {
+  transform: translateY(-1px) scale(1.05);
+  opacity: 0.92;
+}
+
 /* レスポンシブ */
 @media (max-width: 1024px) {
   .hero-content {
@@ -872,11 +906,6 @@ body.page-news .news-title-section .news-page-title {
   .nav-list {
     gap: 1rem;
     flex-wrap: wrap;
-  }
-
-  .contact-btn {
-    flex: 1 1 100%;
-    text-align: center;
   }
 
   .hero-title {
@@ -931,8 +960,13 @@ body.page-news .news-title-section .news-page-title {
     right: 0.75rem;
     left: 0.75rem;
     bottom: max(0.75rem, env(safe-area-inset-bottom));
-    max-width: none;
+    width: auto;
+    min-height: 84px;
     padding: 0.75rem 0.9rem;
+  }
+
+  .top-latest-news-title {
+    font-size: 1.02rem;
   }
 }
 
